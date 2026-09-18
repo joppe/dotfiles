@@ -1,3 +1,8 @@
+-- nvim-treesitter — syntax parsing for accurate highlighting, folding & indentation
+-- Uses the new `main` branch API. Installs parsers asynchronously on startup.
+-- Enables treesitter-based folding (foldlevel 99 = open by default, max depth 3),
+-- treesitter indentation, auto-tag closing (nvim-ts-autotag), and text objects.
+-- Docs: https://github.com/nvim-treesitter/nvim-treesitter
 local languages = {
   "bash",
   "c",

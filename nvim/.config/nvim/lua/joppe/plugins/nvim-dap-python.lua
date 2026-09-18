@@ -1,3 +1,7 @@
+-- nvim-dap-python — Python debug adapter (debugpy)
+-- Uses debugpy installed via Mason. Lazy-loaded on Python filetypes only.
+-- Usage: <leader>dpr run test method under cursor
+-- Docs: https://github.com/mfussenegger/nvim-dap-python
 return {
   "mfussenegger/nvim-dap-python",
   ft = "python",

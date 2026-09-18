@@ -1,3 +1,7 @@
+-- nvim-dap-ui — UI panels for nvim-dap
+-- Automatically opens/closes a full debug layout (watches, scopes, stack,
+-- breakpoints, console) when a debug session starts or ends.
+-- Docs: https://github.com/rcarriga/nvim-dap-ui
 return {
   "rcarriga/nvim-dap-ui",
   dependencies = {

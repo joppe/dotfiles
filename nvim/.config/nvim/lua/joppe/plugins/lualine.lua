@@ -1,3 +1,7 @@
+-- lualine.nvim — fast and configurable statusline
+-- Uses a custom Catppuccin Mocha theme. Shows mode, file info, diagnostics,
+-- encoding/format/filetype, and pending lazy.nvim plugin updates.
+-- Docs: https://github.com/nvim-lualine/lualine.nvim
 return {
   "nvim-lualine/lualine.nvim",
   dependencies = { "nvim-tree/nvim-web-devicons" },

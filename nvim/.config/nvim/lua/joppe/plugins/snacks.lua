@@ -1,3 +1,10 @@
+-- snacks.nvim — all-in-one quality-of-life plugin suite by folke
+-- Active features: dashboard, picker (replaces Telescope), file explorer,
+-- indent guides, scroll animation, statuscolumn, notifier, lazygit integration,
+-- zen mode, scratch buffers, word references, big file handling, input UI.
+-- Usage: <leader><space> smart find | <leader>e explorer | <leader>gg lazygit
+--        <leader>/ grep | <c-/> terminal | <leader>z zen mode
+-- Docs: https://github.com/folke/snacks.nvim
 return {
   "folke/snacks.nvim",
   priority = 1000,
@@ -218,13 +225,6 @@ return {
       desc = "Autocmds",
     },
     {
-      "<leader>sb",
-      function()
-        Snacks.picker.lines()
-      end,
-      desc = "Buffer Lines",
-    },
-    {
       "<leader>sc",
       function()
         Snacks.picker.command_history()
@@ -422,13 +422,6 @@ return {
         Snacks.scratch.select()
       end,
       desc = "Select Scratch Buffer",
-    },
-    {
-      "<leader>n",
-      function()
-        Snacks.notifier.show_history()
-      end,
-      desc = "Notification History",
     },
     {
       "<leader>bd",

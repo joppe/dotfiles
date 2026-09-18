@@ -1,3 +1,9 @@
+-- mason-lspconfig.nvim — bridge between Mason and nvim-lspconfig
+-- Auto-installs LSP servers and configures each one with capabilities from nvim-cmp.
+-- Server activation is root-marker aware: ts_ls only if package.json exists,
+-- denols only if deno.json exists, eslint/oxlint only if their config files exist.
+-- Also installs non-LSP tools (formatters/linters) via mason-tool-installer.
+-- Docs: https://github.com/mason-org/mason-lspconfig.nvim
 return {
   "mason-org/mason-lspconfig.nvim",
   opts = {},

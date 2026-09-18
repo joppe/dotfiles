@@ -1,3 +1,6 @@
+-- catppuccin — Soothing pastel colorscheme (active theme)
+-- Flavours: latte (light), frappe, macchiato, mocha (dark). Currently: mocha.
+-- Docs: https://github.com/catppuccin/nvim
 local config = {
   "catppuccin/nvim",
   name = "catppuccin",

@@ -1,3 +1,7 @@
+-- virtcolumn.nvim — virtual column line indicator
+-- Draws a subtle `▕` character at columns 80 and 120 using extmarks,
+-- which avoids the full-column highlight of the built-in colorcolumn.
+-- Docs: https://github.com/xiyaowong/virtcolumn.nvim
 return {
   "xiyaowong/virtcolumn.nvim",
   config = function()

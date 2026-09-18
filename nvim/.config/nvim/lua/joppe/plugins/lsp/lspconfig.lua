@@ -1,10 +1,16 @@
+-- nvim-lspconfig — LSP client configuration
+-- Sets up LSP attach keymaps applied to every server that connects to a buffer.
+-- Server configs and installations are managed by mason-lspconfig.lua.
+-- Usage: K hover | gd definition | gr references | <leader>ca code actions
+--        <leader>rn rename | <leader>d diagnostics | [d/]d prev/next diagnostic
+-- Docs: https://github.com/neovim/nvim-lspconfig
 return {
   "neovim/nvim-lspconfig",
   event = { "BufReadPre", "BufNewFile" },
   dependencies = {
     "hrsh7th/cmp-nvim-lsp",
-    { "antosha417/nvim-lsp-file-operations", config = true },
-    { "folke/neodev.nvim", opts = {} },
+    { "antosha417/nvim-lsp-file-operations", config = true, dependencies = { "nvim-lua/plenary.nvim" } },
+    { "folke/lazydev.nvim", ft = "lua", opts = {} },
   },
   config = function()
     local keymap = vim.keymap -- for conciseness

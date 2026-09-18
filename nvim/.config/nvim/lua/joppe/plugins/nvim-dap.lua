@@ -1,3 +1,9 @@
+-- nvim-dap — Debug Adapter Protocol client
+-- Core debugger. Configured with pwa-node adapter (js-debug-adapter via Mason)
+-- for attaching to Deno/JS processes running with --inspect-brk on port 9229.
+-- Usage: <leader>db breakpoint | <leader>dc continue | <leader>dt terminate
+--        <leader>dso/dsi/dsO step over/into/out | <leader>dus show scopes
+-- Docs: https://github.com/mfussenegger/nvim-dap
 return {
   "mfussenegger/nvim-dap",
   init = function()

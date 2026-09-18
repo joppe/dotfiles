@@ -1,10 +1,70 @@
-local config = {
+-- conform.nvim — lightweight formatter plugin
+-- Runs formatters on save (1500ms timeout). Formatter selection is detected
+-- per-buffer from project root markers:
+--   biome.json → biome | .oxfmtrc.jsonc → oxfmt | deno.json → deno_fmt
+--   .prettierrc → prettierd/prettier | always: stylua, isort+black, gofumpt, zigfmt
+-- Usage: <leader>mp to format manually | :ConformInfo to inspect active formatters
+-- Docs: https://github.com/stevearc/conform.nvim
+local js_fts = { "javascript", "typescript", "javascriptreact", "typescriptreact", "css", "html", "json", "graphql", "svelte", "markdown", "yaml" }
+
+local function get_js_formatters(bufnr)
+  if vim.fs.root(bufnr, { "biome.json" }) ~= nil then
+    return {
+      javascript = { "biome", "biome-organize-imports" },
+      typescript = { "biome", "biome-organize-imports" },
+      javascriptreact = { "biome", "biome-organize-imports" },
+      typescriptreact = { "biome", "biome-organize-imports" },
+      css = { "biome", "biome-organize-imports" },
+      html = { "biome" },
+      json = { "biome" },
+      graphql = { "biome" },
+    }
+  elseif vim.fs.root(bufnr, { ".oxfmtrc.jsonc" }) ~= nil then
+    return {
+      javascript = { "oxfmt" },
+      typescript = { "oxfmt" },
+      javascriptreact = { "oxfmt" },
+      typescriptreact = { "oxfmt" },
+      css = { "oxfmt" },
+      html = { "oxfmt" },
+      json = { "oxfmt" },
+    }
+  elseif vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) ~= nil then
+    return {
+      javascript = { "deno_fmt" },
+      typescript = { "deno_fmt" },
+      javascriptreact = { "deno_fmt" },
+      typescriptreact = { "deno_fmt" },
+      css = { "deno_fmt" },
+      html = { "deno_fmt" },
+      json = { "deno_fmt" },
+    }
+  elseif vim.fs.root(bufnr, { ".prettierrc", ".prettierrc.json", ".prettierrc.js", "prettier.config.js" }) ~= nil then
+    local prettier = { "prettierd", "prettier", stop_after_first = true }
+    return {
+      javascript = prettier,
+      typescript = prettier,
+      javascriptreact = prettier,
+      typescriptreact = prettier,
+      svelte = prettier,
+      css = prettier,
+      html = prettier,
+      json = prettier,
+      markdown = prettier,
+      graphql = prettier,
+      yaml = prettier,
+    }
+  end
+  return {}
+end
+
+return {
   "stevearc/conform.nvim",
   event = { "BufReadPre", "BufNewFile" },
   cmd = { "ConformInfo" },
   keys = {
     {
-      "<leader>fmt",
+      "<leader>mp",
       function()
         require("conform").format({ async = true })
       end,
@@ -15,7 +75,8 @@ local config = {
   config = function()
     local conform = require("conform")
 
-    local formatters = {
+    -- Base formatters that always apply
+    local base_formatters = {
       lua = { "stylua" },
       python = { "isort", "black" },
       go = { "gofumpt", "goimports-reviser", "golines" },
@@ -24,56 +85,17 @@ local config = {
       zig = { "zigfmt" },
     }
 
-    if vim.fs.root(0, { "biome.json" }) ~= nil then
-      print("conform format mode: biome")
-
-      formatters.javascript = { "biome", "biome-organize-imports" }
-      formatters.typescript = { "biome", "biome-organize-imports" }
-      formatters.javascriptreact = { "biome", "biome-organize-imports" }
-      formatters.typescriptreact = { "biome", "biome-organize-imports" }
-      formatters.css = { "biome", "biome-organize-imports" }
-      formatters.html = { "biome" }
-      formatters.json = { "biome" }
-      formatters.graphql = { "biome" }
-    elseif vim.fs.root(0, { ".oxfmtrc.jsonc" }) ~= nil then
-      print("conform format mode: oxfmt")
-
-      formatters.javascript = { "oxfmt" }
-      formatters.typescript = { "oxfmt" }
-      formatters.javascriptreact = { "oxfmt" }
-      formatters.typescriptreact = { "oxfmt" }
-      formatters.css = { "oxfmt" }
-      formatters.html = { "oxfmt" }
-      formatters.json = { "oxfmt" }
-    elseif vim.fs.root(0, { "deno.json", "deno.jsonc" }) ~= nil then
-      print("conform format mode: deno")
-
-      formatters.javascript = { "deno_fmt" }
-      formatters.typescript = { "deno_fmt" }
-      formatters.javascriptreact = { "deno_fmt" }
-      formatters.typescriptreact = { "deno_fmt" }
-      formatters.css = { "deno_fmt" }
-      formatters.html = { "deno_fmt" }
-      formatters.json = { "deno_fmt" }
-    elseif vim.fs.root(0, { ".prettierrc" }) ~= nil then
-      print("conform format mode: prettier")
-
-      formatters.javascript = { "prettierd", "prettier", stop_after_first = true }
-      formatters.typescript = { "prettierd", "prettier", stop_after_first = true }
-      formatters.javascriptreact = { "prettierd", "prettier", stop_after_first = true }
-      formatters.typescriptreact = { "prettierd", "prettier", stop_after_first = true }
-      formatters.svelte = { "prettierd", "prettier", stop_after_first = true }
-      formatters.css = { "prettierd", "prettier", stop_after_first = true }
-      formatters.html = { "prettierd", "prettier", stop_after_first = true }
-      formatters.json = { "prettierd", "prettier", stop_after_first = true }
-      formatters.markdown = { "prettierd", "prettier", stop_after_first = true }
-      formatters.graphql = { "prettierd", "prettier", stop_after_first = true }
-      formatters.yaml = { "prettierd", "prettier", stop_after_first = true }
+    -- Per-filetype functions for JS/TS ecosystem (detected per buffer)
+    for _, ft in ipairs(js_fts) do
+      base_formatters[ft] = function(bufnr)
+        local ft_formatters = get_js_formatters(bufnr)
+        return ft_formatters[vim.bo[bufnr].filetype] or {}
+      end
     end
 
     conform.setup({
       notify_on_error = false,
-      formatters_by_ft = formatters,
+      formatters_by_ft = base_formatters,
       default_format_opts = {
         lsp_format = "fallback",
       },
@@ -84,5 +106,3 @@ local config = {
     })
   end,
 }
-
-return config

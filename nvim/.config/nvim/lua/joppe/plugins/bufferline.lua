@@ -1,3 +1,8 @@
+-- bufferline.nvim — tab/buffer bar at the top of the screen
+-- Displays open tabs with LSP diagnostic indicators.
+-- Configured in "tabs" mode so each tab shows as a separate entry.
+-- Usage: <Tab>/<S-Tab> cycle tabs | <leader>x close tab | <leader>bd safe delete
+-- Docs: https://github.com/akinsho/bufferline.nvim
 return {
   "akinsho/bufferline.nvim",
   dependencies = { "nvim-tree/nvim-web-devicons" },

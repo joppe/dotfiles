@@ -1,3 +1,7 @@
+-- nvim-autopairs — auto-close brackets, quotes, and other pairs
+-- Treesitter-aware: skips pairing inside strings/template literals where it
+-- would be incorrect. Integrates with nvim-cmp to add pairs on completion confirm.
+-- Docs: https://github.com/windwp/nvim-autopairs
 return {
   "windwp/nvim-autopairs",
   event = "InsertEnter",

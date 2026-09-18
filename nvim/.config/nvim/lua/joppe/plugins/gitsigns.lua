@@ -1,3 +1,7 @@
+-- gitsigns.nvim — inline git hunk indicators in the sign column
+-- Shows +/~/_ signs for added, changed, deleted lines relative to HEAD.
+-- Usage: <leader>gp prev hunk | <leader>gn next hunk | <leader>ph preview hunk
+-- Docs: https://github.com/lewis6991/gitsigns.nvim
 return {
   "lewis6991/gitsigns.nvim",
   lazy = false,

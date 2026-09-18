@@ -1,3 +1,8 @@
+-- nvim-cmp — completion engine
+-- Sources: LSP, LuaSnip snippets, buffer text, file paths, cmdline.
+-- Includes VSCode-style kind icons via lspkind and friendly-snippets library.
+-- Usage: <C-Space> trigger | <C-k>/<C-j> navigate | <CR> confirm | <C-e> abort
+-- Docs: https://github.com/hrsh7th/nvim-cmp
 return {
   "hrsh7th/nvim-cmp",
   event = "InsertEnter",
@@ -61,6 +66,25 @@ return {
           ellipsis_char = "...",
         }),
       },
+    })
+
+    -- Cmdline completion for search
+    cmp.setup.cmdline({ "/", "?" }, {
+      mapping = cmp.mapping.preset.cmdline(),
+      sources = {
+        { name = "buffer" },
+      },
+    })
+
+    -- Cmdline completion for commands
+    cmp.setup.cmdline(":", {
+      mapping = cmp.mapping.preset.cmdline(),
+      sources = cmp.config.sources({
+        { name = "path" },
+      }, {
+        { name = "cmdline" },
+      }),
+      matching = { disallow_symbol_nonprefix_matching = false },
     })
   end,
 }

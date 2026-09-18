@@ -1,3 +1,10 @@
+-- nvim-lint — asynchronous linter runner
+-- Triggers linters on BufEnter, BufWritePost, and InsertLeave. JS/TS linter
+-- is detected per-buffer from root markers:
+--   eslint.config.js → eslint | biome.json → biomejs | .oxlintrc.json → oxlint
+--   deno.json → deno | always: pylint for Python
+-- Usage: <leader>l to manually trigger linting on current file
+-- Docs: https://github.com/mfussenegger/nvim-lint
 return {
   "mfussenegger/nvim-lint",
   event = {
@@ -6,51 +13,43 @@ return {
   },
   config = function()
     local lint = require("lint")
-    local linters = {
+
+    local js_fts = { "javascript", "typescript", "javascriptreact", "typescriptreact", "svelte" }
+
+    -- Base linters always applied
+    lint.linters_by_ft = {
       python = { "pylint" },
     }
 
-    if vim.fs.root(0, { "eslint.config.js" }) ~= nil then
-      print("nvim-lint lint mode: eslint")
-
-      linters.javascript = { "eslint" }
-      linters.typescript = { "eslint" }
-      linters.javascriptreact = { "eslint" }
-      linters.typescriptreact = { "eslint" }
-      linters.svelte = { "eslint" }
-    elseif vim.fs.root(0, { "biome.json" }) ~= nil then
-      print("nvim-lint lint mode: deno")
-
-      linters.javascript = { "biomejs" }
-      linters.typescript = { "biomejs" }
-      linters.javascriptreact = { "biomejs" }
-      linters.typescriptreact = { "biomejs" }
-      linters.svelte = { "biomejs" }
-    elseif vim.fs.root(0, { ".oxlintrc.json" }) ~= nil then
-      print("nvim-lint lint mode: oxlint")
-
-      linters.javascript = { "oxlint" }
-      linters.typescript = { "oxlint" }
-      linters.javascriptreact = { "oxlint" }
-      linters.typescriptreact = { "oxlint" }
-      linters.svelte = { "oxlint" }
-    elseif vim.fs.root(0, { "deno.json", "deno.jsonc" }) ~= nil then
-      print("nvim-lint lint mode: deno")
-
-      linters.javascript = { "deno" }
-      linters.typescript = { "deno" }
-      linters.javascriptreact = { "deno" }
-      linters.typescriptreact = { "deno" }
-      linters.svelte = { "deno" }
+    local function get_js_linters(bufnr)
+      if vim.fs.root(bufnr, { "eslint.config.js" }) ~= nil then
+        return { "eslint" }
+      elseif vim.fs.root(bufnr, { "biome.json" }) ~= nil then
+        return { "biomejs" }
+      elseif vim.fs.root(bufnr, { ".oxlintrc.json" }) ~= nil then
+        return { "oxlint" }
+      elseif vim.fs.root(bufnr, { "deno.json", "deno.jsonc" }) ~= nil then
+        return { "deno" }
+      end
+      return {}
     end
 
-    lint.linters_by_ft = linters
     local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
 
     vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
       group = lint_augroup,
-      callback = function()
-        lint.try_lint(nil, { ignore_errors = true })
+      callback = function(args)
+        local bufnr = args.buf
+        local ft = vim.bo[bufnr].filetype
+
+        if vim.tbl_contains(js_fts, ft) then
+          local linters = get_js_linters(bufnr)
+          if #linters > 0 then
+            lint.try_lint(linters, { ignore_errors = true })
+          end
+        else
+          lint.try_lint(nil, { ignore_errors = true })
+        end
       end,
     })
 

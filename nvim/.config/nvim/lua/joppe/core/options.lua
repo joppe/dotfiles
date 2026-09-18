@@ -31,9 +31,14 @@ g.loaded_netrwPlugin = 1
 opt.grepprg = "rg --vimgrep"
 opt.grepformat = "%f:%l:%c:%m"
 
--- spelling
+-- spelling (restricted to prose filetypes only to avoid flagging code identifiers)
 opt.spelllang = "en_us"
-opt.spell = true
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "markdown", "gitcommit", "text", "rst" },
+  callback = function()
+    vim.opt_local.spell = true
+  end,
+})
 
 -- patch for fugitive/diffget https://github.com/neovim/neovim/issues/22696#issuecomment-3906586437
 vim.opt.diffopt:remove("linematch:40")
