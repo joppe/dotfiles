@@ -1,6 +1,12 @@
 import QtQuick
+import "../components"
 import "../data"
 
-Text {
-  text: Time.time
+// Bar clock: click opens the settings dialog.
+BarButton {
+  property var targetScreen: null
+
+  label: TimeService.text
+  labelBold: true
+  onClicked: Dialogs.toggle("settings", targetScreen)
 }

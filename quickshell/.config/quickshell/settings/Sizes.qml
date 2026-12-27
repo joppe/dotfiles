@@ -8,5 +8,8 @@ QtObject {
   readonly property int lg: 16
   readonly property int xl: 20
   readonly property int xxl: 24
-}
 
+  readonly property int radiusSm: 6
+  readonly property int radiusMd: 10
+  readonly property int radiusLg: 14
+}

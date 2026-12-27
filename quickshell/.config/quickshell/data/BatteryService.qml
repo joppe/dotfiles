@@ -1,0 +1,135 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.UPower
+import QtQuick
+import "../settings"
+
+// Laptop battery, other device batteries and power profiles. No UI in here.
+Scope {
+  id: battery
+
+  readonly property int lowLevel: 20
+  readonly property int criticalLevel: 10
+
+  // --- laptop battery ---
+  readonly property UPowerDevice device: UPower.devices.values.find(d => d.isLaptopBattery) ?? null
+  readonly property UPowerDevice display: UPower.displayDevice
+  readonly property bool available: device !== null && device.isPresent
+
+  readonly property int percent: available ? Math.round(display.percentage * 100) : 0
+  readonly property int state: available ? display.state : UPowerDeviceState.Unknown
+  readonly property bool onBattery: UPower.onBattery
+  readonly property bool charging: state === UPowerDeviceState.Charging
+  readonly property bool full: state === UPowerDeviceState.FullyCharged
+  readonly property bool low: onBattery && percent <= lowLevel
+  readonly property bool critical: onBattery && percent <= criticalLevel
+
+  readonly property real watts: available ? Math.abs(device.changeRate) : 0
+  readonly property real energy: available ? device.energy : 0
+  readonly property real energyFull: available ? device.energyCapacity : 0
+  readonly property real health: available && device.healthSupported ? device.healthPercentage : -1
+
+  readonly property string statusText: {
+    if (!available) return "No battery"
+    switch (state) {
+    case UPowerDeviceState.Charging: return "Charging"
+    case UPowerDeviceState.Discharging: return "On battery"
+    case UPowerDeviceState.FullyCharged: return "Fully charged"
+    case UPowerDeviceState.PendingCharge:
+      return hasChargeLimit && percent >= chargeStart ? "Plugged in · held by charge limit" : "Plugged in, not charging"
+    case UPowerDeviceState.Empty: return "Empty"
+    default: return onBattery ? "On battery" : "Plugged in"
+    }
+  }
+
+  readonly property string timeText: {
+    if (!available) return ""
+    if (charging && device.timeToFull > 0) return formatDuration(device.timeToFull) + " until full"
+    if (onBattery && device.timeToEmpty > 0) return formatDuration(device.timeToEmpty) + " remaining"
+    return ""
+  }
+
+  readonly property string icon: iconFor(percent, charging || (!onBattery && !full && state !== UPowerDeviceState.PendingCharge))
+
+  readonly property color color: critical ? Theme.colors.danger
+                                : low ? Theme.colors.warning
+                                : charging ? Theme.colors.success
+                                : Theme.colors.text
+
+  // --- kernel extras not exposed by UPower (sysfs: /sys/class/power_supply/BAT0/...) ---
+  readonly property string sysfsDir: available ? "/sys/class/power_supply/" + device.nativePath + "/" : ""
+  readonly property int cycles: readInt(cycleFile)
+  readonly property int chargeStart: readInt(startFile)
+  readonly property int chargeEnd: readInt(endFile)
+  readonly property bool hasChargeLimit: chargeEnd > 0 && chargeEnd < 100
+
+  function refreshSysfs() {
+    cycleFile.reload()
+    startFile.reload()
+    endFile.reload()
+  }
+
+  FileView { id: cycleFile; path: battery.sysfsDir ? battery.sysfsDir + "cycle_count" : ""; printErrors: false }
+  FileView { id: startFile; path: battery.sysfsDir ? battery.sysfsDir + "charge_control_start_threshold" : ""; printErrors: false }
+  FileView { id: endFile; path: battery.sysfsDir ? battery.sysfsDir + "charge_control_end_threshold" : ""; printErrors: false }
+
+  // --- other devices (mouse, keyboard, headphones, ...) ---
+  readonly property var otherDevices: UPower.devices.values.filter(d =>
+    !d.isLaptopBattery && !d.powerSupply && d.type !== UPowerDeviceType.LinePower && d.isPresent)
+
+  function deviceName(d) {
+    return d.model || UPowerDeviceType.toString(d.type)
+  }
+
+  function deviceIcon(d) {
+    switch (d.type) {
+    case UPowerDeviceType.Mouse: return Icons.mouse
+    case UPowerDeviceType.Keyboard: return Icons.keyboard
+    case UPowerDeviceType.Headset: return Icons.headset
+    case UPowerDeviceType.Headphones: return Icons.headphones
+    case UPowerDeviceType.Speakers: return Icons.speaker
+    case UPowerDeviceType.Phone: return Icons.phone
+    case UPowerDeviceType.GamingInput: return Icons.gamepad
+    default: return iconFor(Math.round(d.percentage * 100), false)
+    }
+  }
+
+  // --- power profiles (needs power-profiles-daemon) ---
+  // PowerProfiles is only touched once the daemon is known to exist, to avoid startup warnings.
+  property bool profilesAvailable: false
+  readonly property int profile: profilesAvailable ? PowerProfiles.profile : PowerProfile.Balanced
+  readonly property bool hasPerformance: profilesAvailable && PowerProfiles.hasPerformanceProfile
+  readonly property string degradation: profilesAvailable && PowerProfiles.degradationReason !== PerformanceDegradationReason.None
+                                        ? PerformanceDegradationReason.toString(PowerProfiles.degradationReason) : ""
+
+  function setProfile(p) {
+    if (profilesAvailable) PowerProfiles.profile = p
+  }
+
+  Process {
+    command: ["busctl", "--system", "introspect", "org.freedesktop.UPower.PowerProfiles",
+              "/org/freedesktop/UPower/PowerProfiles"]
+    running: true
+    stdout: StdioCollector {}
+    onExited: code => battery.profilesAvailable = code === 0
+  }
+
+  // --- helpers ---
+  function iconFor(pct, isCharging) {
+    const i = Math.max(0, Math.min(10, Math.round(pct / 10)))
+    return (isCharging ? Icons.batteryChargingLevels : Icons.batteryLevels)[i]
+  }
+
+  function readInt(file) {
+    const v = parseInt(file.text())
+    return isNaN(v) ? -1 : v
+  }
+
+  function formatDuration(seconds) {
+    const h = Math.floor(seconds / 3600)
+    const m = Math.round((seconds % 3600) / 60)
+    return h > 0 ? h + "h " + m + "m" : m + "m"
+  }
+}
