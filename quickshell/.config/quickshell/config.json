@@ -1,3 +1,5 @@
 {
-    "wallpaperDir": "~/stack/images/wallpapers-2"
+    "wallpaperDir": "~/stack/images/wallpapers-2",
+    "lockAfterMinutes": 5,
+    "screenOffAfterMinutes": 10
 }

@@ -16,6 +16,7 @@ Scope {
   NotificationWindow {}
   NotificationPopups {}
   BatteryWarning {}
+  IdleLock {}
 
   // Re-apply the saved wallpaper on startup.
   Component.onCompleted: WallpaperService.restore()

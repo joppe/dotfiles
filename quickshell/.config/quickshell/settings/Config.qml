@@ -14,6 +14,10 @@ Scope {
   // Folder the wallpaper picker shows images from. "~" is expanded.
   readonly property string wallpaperDir: expandHome(adapter.wallpaperDir)
 
+  // Idle times in minutes (decimals allowed); 0 = never. Used by IdleLock.
+  readonly property real lockAfterMinutes: adapter.lockAfterMinutes
+  readonly property real screenOffAfterMinutes: adapter.screenOffAfterMinutes
+
   function expandHome(path) {
     return path.startsWith("~/") || path === "~" ? Quickshell.env("HOME") + path.slice(1) : path
   }
@@ -29,6 +33,8 @@ Scope {
     JsonAdapter {
       id: adapter
       property string wallpaperDir: "~/stack/images/wallpapers-2"
+      property real lockAfterMinutes: 5
+      property real screenOffAfterMinutes: 10
     }
   }
 }
