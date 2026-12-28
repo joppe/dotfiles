@@ -31,19 +31,32 @@ Variants {
     implicitHeight: 30
     color: "transparent"
 
-    // Left: system stats island (CPU, RAM, temperature).
-    Pill {
+    // Left: system stats island (CPU, RAM, temperature), workspaces island.
+    RowLayout {
       anchors {
         left: parent.left
         verticalCenter: parent.verticalCenter
       }
+      spacing: Sizes.sm
 
-      RowLayout {
-        spacing: Sizes.md
+      Pill {
+        RowLayout {
+          spacing: Sizes.md
 
-        CpuIndicator {}
-        MemoryIndicator {}
-        TemperatureIndicator {}
+          CpuIndicator {}
+          MemoryIndicator {}
+          TemperatureIndicator {}
+        }
+      }
+
+      Pill {
+        visible: workspaces.workspaces.length > 0
+        leftPadding: Sizes.sm
+        rightPadding: Sizes.sm
+        WorkspaceIndicator {
+          id: workspaces
+          targetScreen: bar.modelData
+        }
       }
     }
 
@@ -53,7 +66,7 @@ Variants {
       ClockWidget { targetScreen: bar.modelData }
     }
 
-    // Right: status island, tray island, power island (far right).
+    // Right: status island, tray island, settings and power island (far right).
     RowLayout {
       anchors {
         right: parent.right
@@ -79,7 +92,12 @@ Variants {
       }
 
       Pill {
-        PowerIndicator { targetScreen: bar.modelData }
+        RowLayout {
+          spacing: Sizes.md
+
+          SettingsIndicator { targetScreen: bar.modelData }
+          PowerIndicator { targetScreen: bar.modelData }
+        }
       }
     }
   }

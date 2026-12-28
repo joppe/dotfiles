@@ -16,12 +16,19 @@ QtObject {
   readonly property string palette: glyph(0xF03D8)
   readonly property string image: glyph(0xF02E9)
   readonly property string check: glyph(0xF012C)
+  readonly property string previous: glyph(0xF0141)
+  readonly property string next: glyph(0xF0142)
 
   // volume
   readonly property string volumeOff: glyph(0xF0581)
   readonly property string volumeLow: glyph(0xF057F)
   readonly property string volumeMedium: glyph(0xF0580)
   readonly property string volumeHigh: glyph(0xF057E)
+
+  // brightness
+  readonly property string brightnessLow: glyph(0xF00DE)
+  readonly property string brightnessMedium: glyph(0xF00DF)
+  readonly property string brightnessHigh: glyph(0xF00E0)
 
   // bluetooth
   readonly property string bluetoothOff: glyph(0xF00B2)

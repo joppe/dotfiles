@@ -10,7 +10,10 @@ Scope {
   BluetoothWindow {}
   BatteryWindow {}
   SettingsWindow {}
+  CalendarWindow {}
   PowerWindow {}
+  OsdWindow {}
+  BatteryWarning {}
 
   // Re-apply the saved wallpaper on startup.
   Component.onCompleted: WallpaperService.restore()
