@@ -81,13 +81,26 @@ Scope {
     !d.isLaptopBattery && !d.powerSupply && d.type !== UPowerDeviceType.LinePower && d.isPresent)
 
   // Some devices only know a rough level; UPower's percentage is made up for those.
-  // By native path and by serial number (the address, for Bluetooth devices):
-  // { key: "Full" | "High" | "Normal" | "Low" | "Critical" | "Unknown" }
-  property var roughLevels: ({})
-  onOtherDevicesChanged: levelProc.running = true
+  // [{ path, level, serial }], level: Full, High, Normal, Low, Critical or Unknown.
+  // The serial is the address for Bluetooth devices.
+  property var roughLevels: []
+
+  // Read again whenever a device appears or its charge changes.
+  readonly property string deviceStates: otherDevices.map(d => [d.nativePath, d.percentage, d.state].join(" ")).join()
+  onDeviceStatesChanged: levelProc.running = true
+
+  function roughLevel(d) { return roughLevels.find(l => l.path === d.nativePath) ?? null }
 
   function levelText(d) {
-    return roughLevels[d.nativePath] ?? Math.round(d.percentage * 100) + "%"
+    const rough = roughLevel(d)
+    return rough ? roughText(rough) : Math.round(d.percentage * 100) + "%"
+  }
+
+  // The level in words, else the approximate number the device itself reports over Bluetooth.
+  function roughText(rough) {
+    if (rough.level !== "Unknown") return rough.level
+    const device = BluetoothService.devices.find(b => b.address.toLowerCase() === rough.serial)
+    return device?.batteryAvailable ? "~" + Math.round(device.battery * 100) + "%" : "Unknown"
   }
 
   Process {
@@ -95,19 +108,13 @@ Scope {
     command: ["sh", "-c", `
       for d in /sys/class/power_supply/*; do
         [ ! -e "$d/capacity" ] && [ -e "$d/capacity_level" ] || continue
-        level=$(cat "$d/capacity_level")
-        echo "\${d##*/} $level"
-        [ -s "$d/serial_number" ] && echo "$(cat "$d/serial_number") $level"
+        echo "\${d##*/} $(cat "$d/capacity_level") $(cat "$d/serial_number" 2>/dev/null)"
       done; true`]
     stdout: StdioCollector {
-      onStreamFinished: {
-        const levels = {}
-        for (const line of text.trim().split("\n")) {
-          const [name, level] = line.split(" ")
-          if (level) levels[name] = level
-        }
-        battery.roughLevels = levels
-      }
+      onStreamFinished: battery.roughLevels = text.trim().split("\n").filter(l => l).map(line => {
+        const [path, level, serial] = line.split(" ")
+        return { path: path, level: level, serial: (serial ?? "").toLowerCase() }
+      })
     }
   }
 

@@ -103,7 +103,8 @@ Scope {
   // --- helpers ---
   function batteryText(device) {
     if (!device.batteryAvailable) return ""
-    return BatteryService.roughLevels[device.address.toLowerCase()] ?? Math.round(device.battery * 100) + "%"
+    const rough = BatteryService.roughLevels.find(l => l.serial === device.address.toLowerCase())
+    return rough ? BatteryService.roughText(rough) : Math.round(device.battery * 100) + "%"
   }
 
   function statusText(device) {

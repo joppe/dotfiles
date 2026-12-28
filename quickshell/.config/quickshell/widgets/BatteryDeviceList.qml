@@ -15,7 +15,7 @@ ColumnLayout {
     RowLayout {
       required property UPowerDevice modelData
       readonly property int pct: Math.round(modelData.percentage * 100)
-      readonly property bool rough: modelData.nativePath in BatteryService.roughLevels
+      readonly property bool rough: BatteryService.roughLevel(modelData) !== null
 
       Layout.fillWidth: true
       Layout.leftMargin: Sizes.sm
