@@ -7,12 +7,17 @@ import "../settings"
 
 // Dialog-style overlay: a centred layer-shell surface above normal windows,
 // with a title row (title, optional `headerItems`, close button) and scrolling content.
+// Use `implicitHeight: fitHeight` for a dialog as tall as its content.
 PanelWindow {
   id: dialog
 
   property string title: ""
   property bool open: false
   signal closeRequested()
+
+  // Height that shows all content, as far as the screen allows.
+  readonly property real fitHeight: Math.min(body.implicitHeight + header.implicitHeight + Sizes.md + Sizes.lg * 2,
+                                             (screen?.height ?? 900) - 100)
 
   default property alias content: body.data
   property alias headerItems: headerExtras.data
@@ -42,6 +47,7 @@ PanelWindow {
       spacing: Sizes.md
 
       RowLayout {
+        id: header
         Layout.fillWidth: true
         spacing: Sizes.sm
 
@@ -68,16 +74,30 @@ PanelWindow {
       }
 
       Flickable {
+        id: flick
+        clip: true
         Layout.fillWidth: true
         Layout.fillHeight: true
         contentHeight: body.implicitHeight
-        clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         ColumnLayout {
           id: body
           width: parent.width
           spacing: Sizes.md
+        }
+
+        // Shows that there is more to scroll to.
+        Rectangle {
+          parent: flick
+          visible: flick.contentHeight > flick.height + 1
+          anchors.right: parent.right
+          y: flick.visibleArea.yPosition * flick.height
+          width: 4
+          height: flick.visibleArea.heightRatio * flick.height
+          radius: 2
+          color: Theme.colors.textMuted
+          opacity: 0.6
         }
       }
     }

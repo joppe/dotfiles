@@ -15,6 +15,7 @@ ColumnLayout {
     RowLayout {
       required property UPowerDevice modelData
       readonly property int pct: Math.round(modelData.percentage * 100)
+      readonly property bool rough: modelData.nativePath in BatteryService.roughLevels
 
       Layout.fillWidth: true
       Layout.leftMargin: Sizes.sm
@@ -39,7 +40,9 @@ ColumnLayout {
         font.pixelSize: Fonts.fontSize
       }
 
+      // No bar for a rough level: there is no exact value to draw.
       ProgressBar {
+        visible: !parent.rough
         Layout.preferredWidth: 60
         implicitHeight: 6
         value: parent.pct / 100
@@ -47,9 +50,9 @@ ColumnLayout {
       }
 
       Text {
-        Layout.preferredWidth: 40
+        Layout.minimumWidth: 40
         horizontalAlignment: Text.AlignRight
-        text: parent.pct + "%"
+        text: BatteryService.levelText(parent.modelData)
         color: Theme.colors.text
         font.family: Fonts.family
         font.pixelSize: Fonts.fontSize

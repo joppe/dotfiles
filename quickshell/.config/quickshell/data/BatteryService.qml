@@ -69,6 +69,7 @@ Scope {
     cycleFile.reload()
     startFile.reload()
     endFile.reload()
+    levelProc.running = true
   }
 
   FileView { id: cycleFile; path: battery.sysfsDir ? battery.sysfsDir + "cycle_count" : ""; printErrors: false }
@@ -78,6 +79,33 @@ Scope {
   // --- other devices (mouse, keyboard, headphones, ...) ---
   readonly property var otherDevices: UPower.devices.values.filter(d =>
     !d.isLaptopBattery && !d.powerSupply && d.type !== UPowerDeviceType.LinePower && d.isPresent)
+
+  // Some devices only know a rough level; UPower's percentage is made up for those.
+  // { nativePath: "Full" | "High" | "Normal" | "Low" | "Critical" | "Unknown" }
+  property var roughLevels: ({})
+  onOtherDevicesChanged: levelProc.running = true
+
+  function levelText(d) {
+    return roughLevels[d.nativePath] ?? Math.round(d.percentage * 100) + "%"
+  }
+
+  Process {
+    id: levelProc
+    command: ["sh", "-c", `
+      for d in /sys/class/power_supply/*; do
+        [ ! -e "$d/capacity" ] && [ -e "$d/capacity_level" ] && echo "\${d##*/} $(cat "$d/capacity_level")"
+      done; true`]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const levels = {}
+        for (const line of text.trim().split("\n")) {
+          const [name, level] = line.split(" ")
+          if (level) levels[name] = level
+        }
+        battery.roughLevels = levels
+      }
+    }
+  }
 
   function deviceName(d) {
     return d.model || UPowerDeviceType.toString(d.type)

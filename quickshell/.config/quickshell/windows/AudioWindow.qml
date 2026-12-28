@@ -9,7 +9,7 @@ Dialog {
   open: Dialogs.active === "audio"
   onCloseRequested: Dialogs.close()
 
-  implicitHeight: 740
+  implicitHeight: fitHeight
 
   SectionLabel { text: "Volume" }
   VolumeWidget { Layout.fillWidth: true }
