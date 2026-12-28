@@ -26,8 +26,7 @@ Scope {
   }
 
   function notify(critical) {
-    // mako/config has a longer timeout for the app name "Battery".
-    Quickshell.execDetached(["notify-send", "-a", "Battery",
+    Quickshell.execDetached(["notify-send", "-a", "Battery", "-t", "10000",
       "-u", critical ? "critical" : "normal",
       critical ? "Battery critical: " + percent + "%" : "Battery low: " + percent + "%",
       critical ? "Plug in now." : (BatteryService.timeText || "Plug in soon.")])

@@ -25,6 +25,10 @@ QtObject {
   readonly property string volumeMedium: glyph(0xF0580)
   readonly property string volumeHigh: glyph(0xF057E)
 
+  // notifications
+  readonly property string bell: glyph(0xF009A)
+  readonly property string bellOff: glyph(0xF009B)
+
   // microphone
   readonly property string microphone: glyph(0xF036C)
   readonly property string microphoneOff: glyph(0xF036D)

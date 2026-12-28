@@ -9,6 +9,7 @@ Scope {
   property alias theme: adapter.theme
   property alias wallpaper: adapter.wallpaper
   property alias wallpaperMode: adapter.wallpaperMode
+  property alias doNotDisturb: adapter.doNotDisturb
 
   FileView {
     path: Quickshell.statePath("settings.json")
@@ -22,6 +23,7 @@ Scope {
       property string theme: "CatppuccinMocha"
       property string wallpaper: ""          // absolute path; "" = leave swaybg alone
       property string wallpaperMode: "fill"  // swaybg -m: fill, fit, center, stretch, tile
+      property bool doNotDisturb: false      // no notification popups, except urgent ones
     }
   }
 }

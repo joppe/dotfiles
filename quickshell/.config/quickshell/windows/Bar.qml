@@ -66,7 +66,7 @@ Variants {
       ClockWidget { targetScreen: bar.modelData }
     }
 
-    // Right: status island, tray island, settings and power island (far right).
+    // Right: status island, tray island, notifications / settings / power island (far right).
     RowLayout {
       anchors {
         right: parent.right
@@ -96,6 +96,7 @@ Variants {
         RowLayout {
           spacing: Sizes.md
 
+          NotificationIndicator { targetScreen: bar.modelData }
           SettingsIndicator { targetScreen: bar.modelData }
           PowerIndicator { targetScreen: bar.modelData }
         }

@@ -13,6 +13,8 @@ Scope {
   CalendarWindow {}
   PowerWindow {}
   OsdWindow {}
+  NotificationWindow {}
+  NotificationPopups {}
   BatteryWarning {}
 
   // Re-apply the saved wallpaper on startup.
