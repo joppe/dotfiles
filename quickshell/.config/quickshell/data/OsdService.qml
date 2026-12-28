@@ -10,17 +10,23 @@ Scope {
 
   property int duration: 1500 // ms the popup stays after the last change
 
-  property string kind: "volume" // "volume" or "brightness"
+  property string kind: "volume" // a key of `sources`
   property bool open: false
 
-  readonly property bool muted: kind === "volume" && Audio.muted
-  readonly property string icon: kind === "volume" ? Audio.icon : BrightnessService.icon
-  readonly property real value: kind === "volume" ? Audio.volume : BrightnessService.value
-  readonly property int percent: kind === "volume" ? Audio.percent : BrightnessService.percent
+  readonly property var sources: ({
+    volume: Audio,
+    microphone: Microphone,
+    brightness: BrightnessService
+  })
+  readonly property var source: sources[kind]
+  readonly property bool muted: source.muted ?? false
+  readonly property string icon: source.icon
+  readonly property real value: source.volume ?? source.value
+  readonly property int percent: source.percent
 
   function show(what) {
     if (settle.running) return
-    if (what === "volume" && Dialogs.active === "audio") return // the slider is already visible
+    if (what !== "brightness" && Dialogs.active === "audio") return // the sliders are already visible
     kind = what
     open = true
     hide.restart()
@@ -35,6 +41,13 @@ Scope {
   }
 
   Connections {
+    target: Microphone
+    function onPercentChanged() { osd.show("microphone") }
+    function onMutedChanged() { osd.show("microphone") }
+    function onSourceChanged() { settle.restart() }
+  }
+
+  Connections {
     target: BrightnessService
     function onPercentChanged() { osd.show("brightness") }
   }
@@ -45,7 +58,7 @@ Scope {
     onTriggered: osd.open = false
   }
 
-  // Ignore the first values after startup and after switching output device.
+  // Ignore the first values after startup and after switching audio device.
   Timer {
     id: settle
     interval: 1000

@@ -25,6 +25,10 @@ QtObject {
   readonly property string volumeMedium: glyph(0xF0580)
   readonly property string volumeHigh: glyph(0xF057E)
 
+  // microphone
+  readonly property string microphone: glyph(0xF036C)
+  readonly property string microphoneOff: glyph(0xF036D)
+
   // brightness
   readonly property string brightnessLow: glyph(0xF00DE)
   readonly property string brightnessMedium: glyph(0xF00DF)

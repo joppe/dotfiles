@@ -80,6 +80,7 @@ Variants {
 
           NetworkIndicator { targetScreen: bar.modelData }
           AudioIndicator { targetScreen: bar.modelData }
+          MicrophoneIndicator { targetScreen: bar.modelData }
           BluetoothIndicator { targetScreen: bar.modelData }
           BatteryIndicator { targetScreen: bar.modelData }
         }

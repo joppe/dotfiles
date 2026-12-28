@@ -65,7 +65,7 @@ Rectangle {
         Layout.fillWidth: true
         visible: row.sublabel !== ""
         text: row.sublabel
-        elide: Text.ElideRight
+        wrapMode: Text.Wrap
         color: Theme.colors.textMuted
         font.family: Fonts.family
         font.pixelSize: Fonts.small

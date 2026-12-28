@@ -48,9 +48,15 @@ Scope {
     return node !== null && sink !== null && node.id === sink.id
   }
 
+  // Short name, e.g. "Headphones". Descriptions all start with the sound card's name.
   function displayName(node) {
     if (!node) return ""
-    return node.description || node.nickname || node.name
+    return node.nickname || node.description || node.name
+  }
+
+  // Full name, or "" when displayName already shows it.
+  function fullName(node) {
+    return node && node.description !== displayName(node) ? node.description : ""
   }
 
   // Binds the nodes so their audio properties are live and writable.

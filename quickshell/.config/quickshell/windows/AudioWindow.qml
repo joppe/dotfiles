@@ -9,6 +9,8 @@ Dialog {
   open: Dialogs.active === "audio"
   onCloseRequested: Dialogs.close()
 
+  implicitHeight: 740
+
   SectionLabel { text: "Volume" }
   VolumeWidget { Layout.fillWidth: true }
 
@@ -16,6 +18,14 @@ Dialog {
 
   SectionLabel { text: "Output device" }
   OutputDeviceList { Layout.fillWidth: true }
+
+  Separator {}
+
+  SectionLabel { text: "Microphone" }
+  MicrophoneVolumeWidget { Layout.fillWidth: true }
+
+  SectionLabel { text: "Input device" }
+  InputDeviceList { Layout.fillWidth: true }
 
   Separator {}
 

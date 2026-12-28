@@ -6,7 +6,7 @@ import "../components"
 import "../data"
 import "../settings"
 
-// Volume / brightness popup near the bottom of the focused screen. Fades out, ignores the mouse.
+// Volume / microphone / brightness popup near the bottom of the focused screen. Fades out, ignores the mouse.
 PanelWindow {
   id: osd
 
