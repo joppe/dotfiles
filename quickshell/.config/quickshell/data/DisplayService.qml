@@ -59,17 +59,49 @@ Scope {
 
   // Puts a display "left", "right", "above" or "below" another one.
   function place(display, side, other) {
+    moveTo(display,
+           side === "left" ? other.x - display.width : side === "right" ? other.x + other.width : other.x,
+           side === "above" ? other.y - display.height : side === "below" ? other.y + other.height : other.y)
+  }
+
+  function moveTo(display, x, y) {
     if (busy) return
-    const moved = enabledDisplays.map(d => Object.assign({}, d))
-    const d = moved.find(m => m.name === display.name)
-    d.x = side === "left" ? other.x - d.width : side === "right" ? other.x + other.width : other.x
-    d.y = side === "above" ? other.y - d.height : side === "below" ? other.y + other.height : other.y
+    const moved = enabledDisplays.map(d => d.name === display.name ? Object.assign({}, d, { x: x, y: y }) : d)
     // Keep the top left corner of the whole arrangement at 0,0.
     const left = Math.min(...moved.map(m => m.x))
     const top = Math.min(...moved.map(m => m.y))
     run(moved.map(m => command(m, "position", "set", "--", m.x - left, m.y - top)), ok => {
       if (ok && !snapshot) save()
     })
+  }
+
+  // Where a display dropped at x,y ends up: against the edge of another display that is closest
+  // to its centre, without overlapping any.
+  // Lines up with the other's edges or centre when close to that.
+  function snap(display, x, y) {
+    const w = display.width, h = display.height
+    const others = enabledDisplays.filter(d => d.name !== display.name)
+    // Position along the shared edge: keep at least a quarter of the shorter side in contact.
+    const along = (pos, size, start, length) => {
+      const contact = Math.min(size, length) / 4
+      const inside = Math.max(start - size + contact, Math.min(start + length - contact, pos))
+      const lines = [start, start + length - size, start + (length - size) / 2]
+      const line = lines.sort((a, b) => Math.abs(a - inside) - Math.abs(b - inside))[0]
+      return Math.round(Math.abs(line - inside) < length / 10 ? line : inside)
+    }
+    // Distance from the display's centre to an edge that starts at ex,ey.
+    const toEdge = (ex, ey, length, height) => {
+      const cx = x + w / 2, cy = y + h / 2
+      return Math.hypot(cx - Math.max(ex, Math.min(ex + length, cx)), cy - Math.max(ey, Math.min(ey + height, cy)))
+    }
+    const spots = [].concat(...others.map(o => [
+      { x: o.x - w, y: along(y, h, o.y, o.height), edge: toEdge(o.x, o.y, 0, o.height) },
+      { x: o.x + o.width, y: along(y, h, o.y, o.height), edge: toEdge(o.x + o.width, o.y, 0, o.height) },
+      { x: along(x, w, o.x, o.width), y: o.y - h, edge: toEdge(o.x, o.y, o.width, 0) },
+      { x: along(x, w, o.x, o.width), y: o.y + o.height, edge: toEdge(o.x, o.y + o.height, o.width, 0) }
+    ])).filter(s => !others.some(o => s.x < o.x + o.width && s.x + w > o.x && s.y < o.y + o.height && s.y + h > o.y))
+    const moved = s => Math.hypot(s.x - x, s.y - y) // decides at corners, where two edges are equally close
+    return spots.sort((a, b) => a.edge - b.edge || moved(a) - moved(b))[0] ?? { x: display.x, y: display.y }
   }
 
   // The side of `other` that a display is on, "" if they overlap.
