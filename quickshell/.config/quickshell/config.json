@@ -1,5 +1,17 @@
 {
     "wallpaperDir": "~/stack/images/wallpapers-2",
     "lockAfterMinutes": 5,
-    "screenOffAfterMinutes": 10
+    "screenOffAfterMinutes": 10,
+    "hiddenApps": [
+        "gnome-system-monitor-kde",
+        "org.gnome.Settings",
+        "org.gnome.Tour",
+        "org.gnome.Yelp",
+        "org.gnome.tweaks",
+        "org.kde.kinfocenter",
+        "org.kde.kmenuedit",
+        "org.kde.plasma-welcome",
+        "org.kde.plasma.emojier",
+        "systemsettings"
+    ]
 }

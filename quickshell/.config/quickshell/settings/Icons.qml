@@ -18,6 +18,7 @@ QtObject {
   readonly property string check: glyph(0xF012C)
   readonly property string previous: glyph(0xF0141)
   readonly property string next: glyph(0xF0142)
+  readonly property string application: glyph(0xF08C6)
 
   // volume
   readonly property string volumeOff: glyph(0xF0581)

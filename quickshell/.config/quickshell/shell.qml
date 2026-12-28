@@ -15,6 +15,7 @@ Scope {
   SettingsWindow {}
   CalendarWindow {}
   PowerWindow {}
+  LauncherWindow {}
   OsdWindow {}
   NotificationWindow {}
   NotificationPopups {}

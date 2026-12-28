@@ -24,7 +24,7 @@ Scope {
     active = ""
   }
 
-  // `qs -p <dir> ipc call dialogs toggle audio` (or bluetooth), e.g. for keybinds.
+  // `qs -p <dir> ipc call dialogs toggle audio` (or bluetooth, launcher, ...), e.g. for keybinds.
   IpcHandler {
     target: "dialogs"
     function toggle(name: string): void { dialogs.toggle(name, null) }

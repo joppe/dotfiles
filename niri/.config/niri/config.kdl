@@ -366,9 +366,7 @@ binds {
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
-    Mod+D hotkey-overlay-title="Run an Application: wofi" { 
-      spawn "wofi" "--conf" "/home/joppe/.config/hypr/wofi/config" "--style" "/home/joppe/.config/hypr/wofi/style.css" "--show" "drun"; 
-    }
+    Mod+D repeat=false hotkey-overlay-title="Run an Application: quickshell" { spawn "qs" "ipc" "call" "dialogs" "toggle" "launcher"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
     Mod+Shift+Escape hotkey-overlay-title="Sleep: swaylock" { spawn "sh" "-c" "swaylock -f && sleep 1 && systemctl suspend"; }
 

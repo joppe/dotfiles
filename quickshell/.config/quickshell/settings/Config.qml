@@ -18,6 +18,9 @@ Scope {
   readonly property real lockAfterMinutes: adapter.lockAfterMinutes
   readonly property real screenOffAfterMinutes: adapter.screenOffAfterMinutes
 
+  // Apps the launcher leaves out: desktop file names without ".desktop", or app names.
+  readonly property var hiddenApps: adapter.hiddenApps
+
   function expandHome(path) {
     return path.startsWith("~/") || path === "~" ? Quickshell.env("HOME") + path.slice(1) : path
   }
@@ -35,6 +38,7 @@ Scope {
       property string wallpaperDir: "~/stack/images/wallpapers-2"
       property real lockAfterMinutes: 5
       property real screenOffAfterMinutes: 10
+      property list<string> hiddenApps: []
     }
   }
 }

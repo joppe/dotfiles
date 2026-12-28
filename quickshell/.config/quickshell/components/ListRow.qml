@@ -1,14 +1,16 @@
+import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 import "../settings"
 
-// Generic list row: icon, title, subtitle and trailing actions (default property).
+// Generic list row: icon (a glyph, or an `image` source), title, subtitle and trailing actions (default property).
 // Set `clickable` to make the whole row emit clicked(); buttons inside stay independent.
 Rectangle {
   id: row
 
   property string icon: ""
   property color iconColor: Theme.colors.textMuted
+  property string image: ""
   property string title: ""
   property bool titleBold: false
   property string subtitle: ""
@@ -53,6 +55,12 @@ Rectangle {
       color: row.iconColor
       font.family: Fonts.family
       font.pixelSize: Fonts.icon
+    }
+
+    IconImage {
+      visible: row.image !== ""
+      implicitSize: 22
+      source: row.image
     }
 
     ColumnLayout {
