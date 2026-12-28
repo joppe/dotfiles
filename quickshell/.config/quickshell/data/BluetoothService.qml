@@ -139,6 +139,10 @@ Scope {
     return Icons.bluetoothOn
   }
 
+  function isMouseOrKeyboard(device) {
+    return ["input-mouse", "input-keyboard"].includes(device.icon)
+  }
+
   function byName(a, b) { return a.name.localeCompare(b.name) }
   function byConnectedThenName(a, b) {
     if (a.connected !== b.connected) return a.connected ? -1 : 1

@@ -9,9 +9,12 @@ BarButton {
 
   readonly property var connected: BluetoothService.connected
 
+  // Mice and keyboards are always connected, so they are not worth a label.
+  readonly property var named: connected.filter(d => !BluetoothService.isMouseOrKeyboard(d))
+
   icon: BluetoothService.statusIcon
-  label: connected.length === 1 ? connected[0].name
-       : connected.length > 1 ? connected.length.toString()
+  label: named.length === 1 ? named[0].name
+       : named.length > 1 ? named.length.toString()
        : ""
   iconColor: !BluetoothService.enabled ? Theme.colors.textMuted
            : connected.length > 0 ? Theme.colors.accent
