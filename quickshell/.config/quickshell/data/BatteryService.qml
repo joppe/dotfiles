@@ -81,7 +81,8 @@ Scope {
     !d.isLaptopBattery && !d.powerSupply && d.type !== UPowerDeviceType.LinePower && d.isPresent)
 
   // Some devices only know a rough level; UPower's percentage is made up for those.
-  // { nativePath: "Full" | "High" | "Normal" | "Low" | "Critical" | "Unknown" }
+  // By native path and by serial number (the address, for Bluetooth devices):
+  // { key: "Full" | "High" | "Normal" | "Low" | "Critical" | "Unknown" }
   property var roughLevels: ({})
   onOtherDevicesChanged: levelProc.running = true
 
@@ -93,7 +94,10 @@ Scope {
     id: levelProc
     command: ["sh", "-c", `
       for d in /sys/class/power_supply/*; do
-        [ ! -e "$d/capacity" ] && [ -e "$d/capacity_level" ] && echo "\${d##*/} $(cat "$d/capacity_level")"
+        [ ! -e "$d/capacity" ] && [ -e "$d/capacity_level" ] || continue
+        level=$(cat "$d/capacity_level")
+        echo "\${d##*/} $level"
+        [ -s "$d/serial_number" ] && echo "$(cat "$d/serial_number") $level"
       done; true`]
     stdout: StdioCollector {
       onStreamFinished: {

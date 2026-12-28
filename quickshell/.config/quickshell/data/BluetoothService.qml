@@ -6,30 +6,60 @@ import QtQuick
 import "../settings"
 
 // All Bluetooth state and actions. No UI in here.
+// Works across all adapters (e.g. built-in and a dongle or dock): a device known to several
+// of them is shown once. Scanning and pairing use a single adapter.
 Scope {
   id: bt
 
-  readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
-  readonly property bool available: adapter !== null
-  readonly property bool enabled: available && adapter.enabled
-  readonly property bool blocked: available && adapter.state === BluetoothAdapterState.Blocked
-  readonly property bool busy: available && (adapter.state === BluetoothAdapterState.Enabling
-                                          || adapter.state === BluetoothAdapterState.Disabling)
-  readonly property bool discovering: enabled && adapter.discovering
+  readonly property var adapters: Bluetooth.adapters.values
+  readonly property bool available: adapters.length > 0
+  readonly property bool enabled: adapters.some(a => a.enabled)
+  readonly property bool blocked: available && adapters.every(a => a.state === BluetoothAdapterState.Blocked)
+  readonly property bool busy: adapters.some(a => a.state === BluetoothAdapterState.Enabling
+                                               || a.state === BluetoothAdapterState.Disabling)
 
-  readonly property var devices: available ? adapter.devices.values : []
-  readonly property var paired: devices.filter(d => d.paired || d.bonded).sort(byConnectedThenName)
-  readonly property var nearby: devices.filter(d => !d.paired && !d.bonded && !!d.deviceName).sort(byName)
+  // The adapter to scan with.
+  readonly property var adapter: Bluetooth.defaultAdapter?.enabled ? Bluetooth.defaultAdapter
+                                                                   : adapters.find(a => a.enabled) ?? null
+  readonly property bool discovering: adapters.some(a => a.discovering)
+
+  // One entry per physical device: the connected one, else a paired one, else the first.
+  readonly property var devices: groups(adapters).map(g => g.find(d => d.connected) ?? g.find(isPaired) ?? g[0])
+  readonly property var paired: devices.filter(isPaired).sort(byConnectedThenName)
+  readonly property var nearby: devices.filter(d => !isPaired(d) && !!d.deviceName).sort(byName)
   readonly property var connected: paired.filter(d => d.connected)
+
+  function isPaired(d) { return d.paired || d.bonded }
+
+  // Same address, or same name on another adapter: some mice use a new address per pairing.
+  function isSame(a, b) {
+    return a.adapter !== b.adapter
+        && (a.address === b.address || (!!a.deviceName && a.deviceName === b.deviceName))
+  }
+
+  function groups(list) {
+    const result = []
+    for (const a of list) {
+      for (const d of a.devices.values) {
+        const group = result.find(g => g.every(other => isSame(d, other)))
+        if (group) group.push(d)
+        else result.push([d])
+      }
+    }
+    return result
+  }
 
   readonly property string statusIcon: !enabled ? Icons.bluetoothOff
                                      : connected.length > 0 ? Icons.bluetoothConnected
                                      : Icons.bluetoothOn
 
   // --- actions ---
-  function setEnabled(on) { if (available) adapter.enabled = on }
+  function setEnabled(on) { for (const a of adapters) a.enabled = on }
   function toggleEnabled() { setEnabled(!enabled) }
-  function setScanning(on) { if (enabled && adapter.discovering !== on) adapter.discovering = on }
+  function setScanning(on) {
+    if (on) { if (adapter) adapter.discovering = true }
+    else for (const a of adapters) if (a.discovering) a.discovering = false
+  }
   function toggleScanning() { setScanning(!discovering) }
 
   function toggleConnection(device) {
@@ -48,7 +78,11 @@ Scope {
     pendingPair = null
   }
 
-  function forget(device) { device.forget() }
+  // Forget it on every adapter, or it would show up again right away.
+  function forget(device) {
+    for (const d of groups(adapters).find(g => g.includes(device)) ?? [device])
+      if (isPaired(d)) d.forget()
+  }
 
   Connections {
     target: bt.pendingPair
@@ -67,8 +101,9 @@ Scope {
   }
 
   // --- helpers ---
-  function battery(device) {
-    return device.batteryAvailable ? Math.round(device.battery * 100) : -1
+  function batteryText(device) {
+    if (!device.batteryAvailable) return ""
+    return BatteryService.roughLevels[device.address.toLowerCase()] ?? Math.round(device.battery * 100) + "%"
   }
 
   function statusText(device) {
@@ -77,8 +112,8 @@ Scope {
     case BluetoothDeviceState.Connecting: return "Connecting…"
     case BluetoothDeviceState.Disconnecting: return "Disconnecting…"
     case BluetoothDeviceState.Connected: {
-      const b = battery(device)
-      return b >= 0 ? "Connected · " + b + "%" : "Connected"
+      const b = batteryText(device)
+      return b ? "Connected · " + (b.endsWith("%") ? b : "battery " + b.toLowerCase()) : "Connected"
     }
     default: return device.paired || device.bonded ? "Not connected" : device.address
     }
