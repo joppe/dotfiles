@@ -10,8 +10,11 @@ vim.keymap.set("n", "<C-l>", "<C-w>l", {})
 vim.keymap.set("n", "<C-j>", "<C-w>j", {})
 vim.keymap.set("n", "<C-k>", "<C-w>k", {})
 
--- Clear highlights
-vim.keymap.set("n", "<Esc>", ":noh <CR>", {})
+-- Clear highlights and multicursors (default is <C-l>, which is used for window navigation)
+vim.keymap.set("n", "<Esc>", function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+end, { desc = "Clear highlights and multicursors" })
 
 vim.keymap.set("n", ";", ":", { nowait = true })
 

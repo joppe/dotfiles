@@ -33,6 +33,7 @@ opt.grepformat = "%f:%l:%c:%m"
 
 -- spelling (restricted to prose filetypes only to avoid flagging code identifiers)
 opt.spelllang = "en_us"
+opt.spellfile = vim.fn.stdpath("config") .. "/spell/en.utf-8.add"
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "markdown", "gitcommit", "text", "rst" },
   callback = function()
