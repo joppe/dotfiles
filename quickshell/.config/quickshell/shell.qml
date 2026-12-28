@@ -20,10 +20,13 @@ Scope {
   NotificationWindow {}
   NotificationPopups {}
   PolkitWindow {}
+  DisplayConfirmWindow {}
   BatteryWarning {}
   IdleLock {}
   NiriTheme {}
 
-  // Re-apply the saved wallpaper on startup.
-  Component.onCompleted: WallpaperService.restore()
+  Component.onCompleted: {
+    WallpaperService.restore() // re-apply the saved wallpaper
+    DisplayService.start()
+  }
 }

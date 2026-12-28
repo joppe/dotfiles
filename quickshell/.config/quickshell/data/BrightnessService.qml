@@ -23,6 +23,25 @@ Scope {
                                : value < 0.67 ? Icons.brightnessMedium
                                : Icons.brightnessHigh
 
+  // 0..1, but never fully dark. While dragging, only the newest value is sent.
+  property int wanted: -1
+
+  function set(v) {
+    wanted = Math.max(1, Math.round(v * 100))
+    if (!setter.running) send()
+  }
+
+  function send() {
+    setter.command = ["brightnessctl", "--class=backlight", "set", wanted + "%"]
+    wanted = -1
+    setter.running = true
+  }
+
+  Process {
+    id: setter
+    onExited: if (brightness.wanted >= 0) Qt.callLater(brightness.send)
+  }
+
   function parse(text) {
     const v = parseInt(text)
     return isNaN(v) ? 0 : v

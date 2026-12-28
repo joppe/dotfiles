@@ -27,6 +27,7 @@ Scope {
   function show(what) {
     if (settle.running) return
     if (what !== "brightness" && Dialogs.active === "audio") return // the sliders are already visible
+    if (what === "brightness" && Dialogs.active === "settings") return
     kind = what
     open = true
     hide.restart()

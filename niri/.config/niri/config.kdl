@@ -620,3 +620,6 @@ binds {
 
 // Focus ring colour of the active quickshell theme. Included last, so it overrides the one above.
 include optional=true "~/.local/state/quickshell/niri-theme.kdl"
+
+// Display settings kept in quickshell (Settings → Display).
+include optional=true "~/.local/state/quickshell/niri-displays.kdl"

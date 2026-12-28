@@ -17,7 +17,8 @@ Dialog {
     id: tabs
     model: [
       { label: "Theme", icon: Icons.palette },
-      { label: "Wallpaper", icon: Icons.image }
+      { label: "Wallpaper", icon: Icons.image },
+      { label: "Display", icon: Icons.monitor }
     ]
   }
 
@@ -30,5 +31,6 @@ Dialog {
 
     ThemeSelector {}
     WallpaperPicker {}
+    DisplaySettings {}
   }
 }

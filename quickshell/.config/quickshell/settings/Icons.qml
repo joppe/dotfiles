@@ -83,4 +83,5 @@ QtObject {
   readonly property string phone: glyph(0xF011C)
   readonly property string gamepad: glyph(0xF0296)
   readonly property string laptop: glyph(0xF0322)
+  readonly property string monitor: glyph(0xF0379)
 }
