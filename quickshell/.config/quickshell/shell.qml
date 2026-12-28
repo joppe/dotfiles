@@ -18,6 +18,7 @@ Scope {
   PolkitWindow {}
   BatteryWarning {}
   IdleLock {}
+  NiriTheme {}
 
   // Re-apply the saved wallpaper on startup.
   Component.onCompleted: WallpaperService.restore()
