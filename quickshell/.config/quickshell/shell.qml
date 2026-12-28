@@ -15,6 +15,7 @@ Scope {
   OsdWindow {}
   NotificationWindow {}
   NotificationPopups {}
+  PolkitWindow {}
   BatteryWarning {}
   IdleLock {}
 
