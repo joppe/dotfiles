@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../settings"
 
-// Icon + history bar chart + label, for the bar.
+// Icon + bar chart + label, for the bar.
 RowLayout {
   id: indicator
 
@@ -11,7 +11,7 @@ RowLayout {
   property string label: ""
   property alias chart: chart
 
-  spacing: Sizes.sm
+  spacing: Sizes.xs
 
   Text {
     text: indicator.icon
@@ -28,8 +28,8 @@ RowLayout {
   }
 
   Text {
-    Layout.preferredWidth: 34
-    horizontalAlignment: Text.AlignRight
+    // Room for two digits, so the bar only shifts at "100%".
+    Layout.minimumWidth: 24
     text: indicator.label
     color: Theme.colors.text
     font.family: Fonts.family

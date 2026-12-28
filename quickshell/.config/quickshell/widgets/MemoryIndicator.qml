@@ -3,10 +3,11 @@ import "../components"
 import "../data"
 import "../settings"
 
-HistoryIndicator {
+// RAM moves slowly, so show how full it is now rather than its history.
+RingIndicator {
   icon: Icons.memory
-  values: MemoryService.history
+  value: MemoryService.usage
   label: MemoryService.percent + "%"
-  chart.warnAt: 0.8
-  chart.dangerAt: 0.95
+  warnAt: 0.8
+  dangerAt: 0.95
 }

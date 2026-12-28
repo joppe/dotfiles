@@ -3,39 +3,49 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
-import "../lib"
 
-// CPU usage, sampled from /proc/stat, with a rolling history. No UI in here.
+// CPU usage, total and per core, sampled from /proc/stat. No UI in here.
 Scope {
   id: cpu
 
-  property int interval: 1000      // ms between samples
-  property int historyLength: 10   // number of samples kept
+  property int interval: 1000 // ms between samples
 
-  readonly property var history: samples.values // 0..1, oldest first
-  readonly property real usage: samples.latest  // 0..1
+  property real usage: 0          // 0..1, all cores together
+  property var cores: []          // 0..1 per core, latest sample
+  property var previousCores: []  // same, one sample earlier
   readonly property int percent: Math.round(usage * 100)
 
-  property real lastIdle: -1
-  property real lastTotal: -1
+  property var lastTimes: ({}) // "cpu" / "cpu0" / ... -> { idle, total }
 
   function sample() {
     stat.reload()
-    // "cpu  user nice system idle iowait irq softirq steal guest guest_nice"
-    const fields = stat.text().split("\n")[0].trim().split(/\s+/).slice(1, 9).map(Number)
-    const idle = fields[3] + fields[4] // idle + iowait
-    const total = fields.reduce((a, b) => a + b, 0)
+    const times = {}
+    const usages = []
+    // "cpu  user nice system idle iowait irq softirq steal guest guest_nice" (total),
+    // followed by one "cpuN ..." line per core
+    for (const line of stat.text().split("\n")) {
+      if (!line.startsWith("cpu")) break
+      const parts = line.trim().split(/\s+/)
+      const name = parts[0]
+      const fields = parts.slice(1, 9).map(Number)
+      times[name] = {
+        idle: fields[3] + fields[4], // idle + iowait
+        total: fields.reduce((a, b) => a + b, 0)
+      }
 
-    if (lastTotal >= 0 && total > lastTotal)
-      samples.push(Math.max(0, Math.min(1, 1 - (idle - lastIdle) / (total - lastTotal))))
+      const value = usageSince(lastTimes[name], times[name])
+      if (name === "cpu") usage = value
+      else usages.push(value)
+    }
 
-    lastIdle = idle
-    lastTotal = total
+    lastTimes = times
+    previousCores = cores
+    cores = usages
   }
 
-  History {
-    id: samples
-    length: cpu.historyLength
+  function usageSince(last, now) {
+    if (!last || now.total <= last.total) return 0
+    return Math.max(0, Math.min(1, 1 - (now.idle - last.idle) / (now.total - last.total)))
   }
 
   FileView {
