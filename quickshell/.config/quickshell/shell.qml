@@ -1,3 +1,6 @@
+//@ pragma ShellId joppe-shell
+// Fixed ID, so saved settings are shared no matter which path the shell is launched from.
+
 import Quickshell
 import QtQuick
 import "./data"

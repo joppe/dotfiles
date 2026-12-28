@@ -23,6 +23,7 @@ Scope {
 
   function apply(path, newMode) {
     if (!path) return
+    restorePending = false
     const m = newMode ?? mode
     UserSettings.wallpaper = path
     UserSettings.wallpaperMode = m
@@ -40,9 +41,21 @@ Scope {
   }
 
   // On startup: re-apply the saved wallpaper unless swaybg already shows it.
+  // The settings may still be loading at that point, so wait until there is a path.
+  property bool restorePending: false
+
   function restore() {
-    if (current) restoreCheck.running = true
+    restorePending = true
+    tryRestore()
   }
+
+  function tryRestore() {
+    if (!restorePending || !current) return
+    restorePending = false
+    restoreCheck.running = true
+  }
+
+  onCurrentChanged: tryRestore()
 
   Process {
     id: restoreCheck
